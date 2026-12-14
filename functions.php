@@ -10,7 +10,16 @@ function tailpress(): TailPress\Framework\Theme
         ->assets(
             fn($manager) => $manager
                 ->withCompiler(
-                    new TailPress\Framework\Assets\ViteCompiler,
+                   new class extends TailPress\Framework\Assets\ViteCompiler {
+                        public function isDevServerRunning(): bool
+                        {
+                            return in_array(
+                                wp_get_environment_type(),
+                                ['local', 'development'],
+                                true
+                            ) && parent::isDevServerRunning();
+                        }
+                    },
                     fn($compiler) => $compiler
                         ->registerAsset('resources/css/app.css')
                         ->registerAsset('resources/js/app.js')
